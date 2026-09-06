@@ -69,3 +69,18 @@ def test_new_product_duplicate():
 
     assert update_product.quantity == 8
     assert update_product.price == 150
+
+def test_summ_product():
+    p1 = Product('Nokia', "Лучший", 100, 5)
+    p2 = Product("Samsung", "Великолепный", 50, 10)
+    assert p1 + p2 == 1000
+
+def test_str_product():
+    p1 = Product('Телефоны', "Лучшие", 100, 5)
+    assert str(p1) == "Телефоны, 100 руб. Остаток: 5 шт."
+
+def test_str_category():
+    p1 = Product('Nokia', "Лучший", 100, 5)
+    p2 = Product("Samsung", "Великолепный", 50, 10)
+    category = Category("Смартфоны", "Описание", [p1, p2])
+    assert str(category) == 'Смартфоны, количество продуктов: 15 шт.'

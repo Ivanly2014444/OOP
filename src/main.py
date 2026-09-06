@@ -10,6 +10,15 @@ class Product:
         self.__price = price
         self.quantity = quantity
 
+    def __str__(self):
+        return f'{self.name}, {self.price} руб. Остаток: {self.quantity} шт.'
+
+    def __add__(self, other):
+        p1 = self.price * self.quantity
+        p2 = other.price * other.quantity
+        return p1 + p2
+
+
     @property
     def price(self):
         return self.__price
@@ -53,6 +62,12 @@ class Category:
         Category.category_count += 1
         Category.product_count += len(products)
 
+    def __str__(self):
+        total_quantity = 0
+        for product in self.__products:
+            total_quantity += product.quantity
+        return f'{self.name}, количество продуктов: {total_quantity} шт.'
+
     def add_product(self, product):
         self.__products.append(product)
         Category.product_count += 1
@@ -64,3 +79,4 @@ class Category:
         for p in self.__products:
             new_str += f"{p.name}, {p.price} руб. Остаток: {p.quantity} шт.\n"
         return new_str
+
