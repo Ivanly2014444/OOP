@@ -1,6 +1,6 @@
 import pytest
 
-from .main import Category, Product
+from .main import Category, Product, Smartphone, LawnGrass
 
 
 @pytest.fixture()
@@ -70,17 +70,33 @@ def test_new_product_duplicate():
     assert update_product.quantity == 8
     assert update_product.price == 150
 
+
 def test_summ_product():
-    p1 = Product('Nokia', "Лучший", 100, 5)
+    p1 = Product("Nokia", "Лучший", 100, 5)
     p2 = Product("Samsung", "Великолепный", 50, 10)
     assert p1 + p2 == 1000
 
+
 def test_str_product():
-    p1 = Product('Телефоны', "Лучшие", 100, 5)
+    p1 = Product("Телефоны", "Лучшие", 100, 5)
     assert str(p1) == "Телефоны, 100 руб. Остаток: 5 шт."
 
+
 def test_str_category():
-    p1 = Product('Nokia', "Лучший", 100, 5)
+    p1 = Product("Nokia", "Лучший", 100, 5)
     p2 = Product("Samsung", "Великолепный", 50, 10)
     category = Category("Смартфоны", "Описание", [p1, p2])
-    assert str(category) == 'Смартфоны, количество продуктов: 15 шт.'
+    assert str(category) == "Смартфоны, количество продуктов: 15 шт."
+
+
+def test_add_product_error():
+    s1 = Smartphone("Iphone", "Good", 10, 3, "High", "13", "128Gb", "Black")
+    g1 = LawnGrass("Gazon", "Badgaz", 20, 5, "Russia", "14 days", "Green")
+    with pytest.raises(TypeError):
+        result = s1 + g1
+
+
+def test_add_category_error():
+    category = Category("Смартфоны", "Мобильные телефоны", [])
+    with pytest.raises(TypeError):
+        category.add_product(12)

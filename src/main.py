@@ -11,13 +11,15 @@ class Product:
         self.quantity = quantity
 
     def __str__(self):
-        return f'{self.name}, {self.price} руб. Остаток: {self.quantity} шт.'
+        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
     def __add__(self, other):
-        p1 = self.price * self.quantity
-        p2 = other.price * other.quantity
-        return p1 + p2
-
+        if type(self) is not type(other):
+            raise TypeError("Разная продукция")
+        else:
+            p1 = self.price * self.quantity
+            p2 = other.price * other.quantity
+            return p1 + p2
 
     @property
     def price(self):
@@ -66,12 +68,15 @@ class Category:
         total_quantity = 0
         for product in self.__products:
             total_quantity += product.quantity
-        return f'{self.name}, количество продуктов: {total_quantity} шт.'
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
 
     def add_product(self, product):
-        self.__products.append(product)
-        Category.product_count += 1
-        return self.__products
+        if isinstance(product, Product):
+            self.__products.append(product)
+            Category.product_count += 1
+            return self.__products
+        else:
+            raise TypeError
 
     @property
     def products(self):
@@ -79,4 +84,26 @@ class Category:
         for p in self.__products:
             new_str += f"{p.name}, {p.price} руб. Остаток: {p.quantity} шт.\n"
         return new_str
+
+
+class Smartphone(Product):
+
+    def __init__(
+        self, name, description, price, quantity, efficiency, model, memory, color
+    ):
+        super().__init__(name, description, price, quantity)
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+
+class LawnGrass(Product):
+    def __init__(
+        self, name, description, price, quantity, country, germination_period, color
+    ):
+        super().__init__(name, description, price, quantity)
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
 
