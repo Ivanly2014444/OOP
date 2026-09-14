@@ -4,9 +4,6 @@ from abc import ABC, abstractmethod
 class LogMixin:
     """Класс-миксин для логирования создания объекта"""
 
-    def __init__(self, *args, **kwargs):
-        pass
-
     def log_creation(self):
         print(f"Создан объект: {repr(self)}")
 
@@ -26,15 +23,9 @@ class BaseProduct(ABC):
 class Product(BaseProduct, LogMixin):
     """Основной класс продукта, который теперь наследует и миксин, и абстрактный класс"""
 
-    name: str
-    description: str
-    price: float
-    quantity: int
-
-    def __init__(self, name, description, price, quantity):
-        self.__price = price
-        super().__init__(name, description, price, quantity)
-        if self.__class__ is Product:
+    def __init__(self, name, description, price, quantity, *args, **kwargs):
+        super().__init__(name, description, price, quantity, *args, **kwargs)
+        if type(self) is self.__class__:
             self.log_creation()
 
     def __repr__(self):
@@ -59,13 +50,18 @@ class Product(BaseProduct, LogMixin):
     def price(self, value):
         if value <= 0:
             print("Цена не должна быть нулевая или отрицательная")
+            return
+
+        current_price = getattr(self, f"_{self.__class__.__name__}__price", None)
+        if current_price is None:
+            self.__price = value
         else:
             if value < self.__price:
                 user = input("Вы уверены, что хотите понизить цену? (y/n): ")
                 if user == "y":
                     self.__price = value
                 else:
-                    print("Ну нет ,так нет")
+                    print("Ну нет, так нет")
             elif value >= self.__price:
                 self.__price = value
 
@@ -80,9 +76,6 @@ class Product(BaseProduct, LogMixin):
 
 
 class Category(LogMixin):
-    name: str
-    description: str
-    products: list
     category_count = 0
     product_count = 0
 
@@ -123,14 +116,14 @@ class Category(LogMixin):
 class Smartphone(Product):
 
     def __init__(
-        self, name, description, price, quantity, efficiency, model, memory, color
+        self, name, description, price, quantity, efficiency, model, memory, color, *args, **kwargs
     ):
-        super().__init__(name, description, price, quantity)
         self.efficiency = efficiency
         self.model = model
         self.memory = memory
         self.color = color
-        self.log_creation()
+        super().__init__(name, description, price, quantity, *args, **kwargs)
+
 
     def __repr__(self):
         return (
@@ -141,16 +134,58 @@ class Smartphone(Product):
 
 class LawnGrass(Product):
     def __init__(
-        self, name, description, price, quantity, country, germination_period, color
+        self, name, description, price, quantity, country, germination_period, color, *args, **kwargs
     ):
-        super().__init__(name, description, price, quantity)
         self.country = country
         self.germination_period = germination_period
         self.color = color
-        self.log_creation()
+        super().__init__(name, description, price, quantity, *args, **kwargs)
 
     def __repr__(self):
         return (
             f"{self.__class__.__name__}('{self.name}', '{self.description}', {self.price}, {self.quantity}, "
             f"'{self.country}', {self.germination_period}, '{self.color}')"
         )
+
+if __name__ == '__main__':
+    product1 = Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5)
+    product2 = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
+    product3 = Product("Xiaomi Redmi Note 11", "1024GB, Синий", 31000.0, 14)
+
+    print(product1.name)
+    print(product1.description)
+    print(product1.price)
+    print(product1.quantity)
+
+    print(product2.name)
+    print(product2.description)
+    print(product2.price)
+    print(product2.quantity)
+
+    print(product3.name)
+    print(product3.description)
+    print(product3.price)
+    print(product3.quantity)
+
+    category1 = Category("Смартфоны",
+                         "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни",
+                         [product1, product2, product3])
+
+    print(category1.name == "Смартфоны")
+    print(category1.description)
+    print(len(category1.products))
+    print(category1.category_count)
+    print(category1.product_count)
+
+    product4 = Product("55\" QLED 4K", "Фоновая подсветка", 123000.0, 7)
+    category2 = Category("Телевизоры",
+                         "Современный телевизор, который позволяет наслаждаться просмотром, станет вашим другом и помощником",
+                         [product4])
+
+    print(category2.name)
+    print(category2.description)
+    print(len(category2.products))
+    print(category2.products)
+
+    print(Category.category_count)
+    print(Category.product_count)
