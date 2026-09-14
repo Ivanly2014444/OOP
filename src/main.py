@@ -1,14 +1,44 @@
-class Product:
+from abc import ABC, abstractmethod
+
+
+class LogMixin:
+    """Класс-миксин для логирования создания объекта"""
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def log_creation(self):
+        print(f"Создан объект: {repr(self)}")
+
+
+class BaseProduct(ABC):
+    """Базовый абстрактный класс для всех продуктов"""
+
+    @abstractmethod
+    def __init__(self, name, description, price, quantity, *args, **kwargs):
+        self.name = name
+        self.description = description
+        self.price = price
+        self.quantity = quantity
+        super().__init__(*args, **kwargs)
+
+
+class Product(BaseProduct, LogMixin):
+    """Основной класс продукта, который теперь наследует и миксин, и абстрактный класс"""
+
     name: str
     description: str
     price: float
     quantity: int
 
     def __init__(self, name, description, price, quantity):
-        self.name = name
-        self.description = description
         self.__price = price
-        self.quantity = quantity
+        super().__init__(name, description, price, quantity)
+        if self.__class__ is Product:
+            self.log_creation()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}('{self.name}', '{self.description}', {self.price}, {self.quantity})"
 
     def __str__(self):
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
@@ -49,7 +79,7 @@ class Product:
         return cls(**product_data)
 
 
-class Category:
+class Category(LogMixin):
     name: str
     description: str
     products: list
@@ -63,6 +93,10 @@ class Category:
 
         Category.category_count += 1
         Category.product_count += len(products)
+        self.log_creation()
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}('{self.name}', '{self.description}', {self.__products})"
 
     def __str__(self):
         total_quantity = 0
@@ -96,6 +130,13 @@ class Smartphone(Product):
         self.model = model
         self.memory = memory
         self.color = color
+        self.log_creation()
+
+    def __repr__(self):
+        return (
+            f"{self.__class__.__name__}('{self.name}', '{self.description}', {self.price}, {self.quantity}, "
+            f"{self.efficiency}, '{self.model}', {self.memory}, '{self.color}')"
+        )
 
 
 class LawnGrass(Product):
@@ -106,4 +147,10 @@ class LawnGrass(Product):
         self.country = country
         self.germination_period = germination_period
         self.color = color
+        self.log_creation()
 
+    def __repr__(self):
+        return (
+            f"{self.__class__.__name__}('{self.name}', '{self.description}', {self.price}, {self.quantity}, "
+            f"'{self.country}', {self.germination_period}, '{self.color}')"
+        )

@@ -1,6 +1,6 @@
 import pytest
 
-from .main import Category, Product, Smartphone, LawnGrass
+from .main import Category, Product, Smartphone, LawnGrass, BaseProduct
 
 
 @pytest.fixture()
@@ -93,10 +93,30 @@ def test_add_product_error():
     s1 = Smartphone("Iphone", "Good", 10, 3, "High", "13", "128Gb", "Black")
     g1 = LawnGrass("Gazon", "Badgaz", 20, 5, "Russia", "14 days", "Green")
     with pytest.raises(TypeError):
-        result = s1 + g1
+        s1 + g1
 
 
 def test_add_category_error():
     category = Category("Смартфоны", "Мобильные телефоны", [])
     with pytest.raises(TypeError):
         category.add_product(12)
+
+
+def test_product_logging(capsys):
+    _ = Product("Тест", "Описание", 1.0, 10)
+    captured = capsys.readouterr()
+    assert "Создан объект: Product('Тест', 'Описание', 1.0, 10)" in captured.out
+
+
+def test_logging_smartphone(capsys):
+    _ = Smartphone("Iphone", "Good", 10, 3, "High", "13", "128Gb", "Black")
+    captured = capsys.readouterr()
+    assert (
+        "Создан объект: Smartphone('Iphone', 'Good', 10, 3, High, '13', 128Gb, 'Black')"
+        in captured.out
+    )
+
+
+def test_base_product_abstract():
+    with pytest.raises(TypeError):
+        BaseProduct("Абстракт", "Тест", 1, 1)
