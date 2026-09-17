@@ -120,3 +120,18 @@ def test_logging_smartphone(capsys):
 def test_base_product_abstract():
     with pytest.raises(TypeError):
         BaseProduct("Абстракт", "Тест", 1, 1)
+
+def test_quantity_error():
+    with pytest.raises(ValueError):
+        Product("Что-то", "Тест", 1, 0)
+
+def test_middle_price():
+    p1 = Product("Товар 1", "Описание", 100.0, 5)
+    p2 = Product("Товар 2", "Описание", 200.0, 10)
+    category = Category("Электроника", "Устройства", [p1, p2])
+    assert category.middle_price() == 150.0
+
+def test_middle_price_empty_category():
+    # Создаем категорию с пустым списком продуктов
+    empty_category = Category("Пустая", "Нет товаров", [])
+    assert empty_category.middle_price() == 0
