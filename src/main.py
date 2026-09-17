@@ -13,10 +13,13 @@ class BaseProduct(ABC):
 
     @abstractmethod
     def __init__(self, name, description, price, quantity, *args, **kwargs):
+        if quantity == 0:
+            raise ValueError("Товар с нулевым количеством не может быть добавлен")
+        else:
+            self.quantity = quantity
         self.name = name
         self.description = description
         self.price = price
-        self.quantity = quantity
         super().__init__(*args, **kwargs)
 
 
@@ -104,6 +107,19 @@ class Category(LogMixin):
             return self.__products
         else:
             raise TypeError
+
+    def avg_price(self):
+        total_price = 0
+        try:
+            for p in self.__products:
+                total_price += p.price
+            avg_pr = total_price / len(self.__products)
+            return avg_pr
+        except ZeroDivisionError:
+            print("В категории нет товаров")
+            return 0
+
+
 
     @property
     def products(self):
