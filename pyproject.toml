@@ -1,16 +1,12 @@
 [tool.poetry]
-name = "bank"
+name = "online-shop"
 version = "0.1.0"
-description = " Это виджет, который показывает несколько последних успешных банковских операций клиента."
-authors = ["Ivan"]
+description = "Проект интернет-магазина с категориями и товарами на ООП"
+authors = ["Iv'an"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.14"
-requests = "^2.34.2"
-python-dotenv = "^1.2.2"
-pandas = "^3.0.5"
-
 
 [build-system]
 requires = ["poetry-core"]
@@ -24,7 +20,8 @@ lint = [
     "mypy (>=2.1.0,<3.0.0)"
 ]
 dev = [
-    "pytest (>=9.1.1,<10.0.0)"
+    "pytest (>=9.1.1,<10.0.0)",
+    "pytest-cov (>=5.0.0)"
 ]
 
 [tool.black]
@@ -67,4 +64,3 @@ check_untyped_defs = true
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
-
